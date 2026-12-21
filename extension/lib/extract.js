@@ -151,10 +151,10 @@ export function extractXPage() {
     root = visible ? posts.find((post) => post.id === parseTweet(visible)?.id) : posts[0];
   }
   const readView = document.querySelector('[data-testid="twitterArticleReadView"]');
-  const richText = readView?.querySelector('[data-testid="twitterArticleRichTextView"]') || document.querySelector('[data-testid="twitterArticleRichTextView"]');
+  const richText = readView?.querySelector('[data-testid="twitterArticleRichTextView"]') || document.querySelector('[data-testid="twitterArticleRichTextView"], [data-article-part="body"]');
   if (richText) {
-    const articleScope = readView?.closest('[data-testid="tweet"]') || readView?.parentElement || richText.parentElement;
-    const titleNode = articleScope.querySelector('[data-testid="twitter-article-title"], [data-testid="twitterArticleTitle"]') || document.querySelector('[data-testid="twitter-article-title"], [data-testid="twitterArticleTitle"]') || readView?.querySelector('h1');
+    const articleScope = readView?.closest('[data-testid="tweet"]') || readView?.parentElement || richText.closest('article') || richText.parentElement;
+    const titleNode = articleScope.querySelector('[data-testid="twitter-article-title"], [data-testid="twitterArticleTitle"], [data-article-part="title"]') || document.querySelector('[data-testid="twitter-article-title"], [data-testid="twitterArticleTitle"], [data-article-part="title"]') || readView?.querySelector('h1');
     const title = clean(titleNode?.textContent || document.title.replace(/\s*[\/|]\s*[Xx]\s*$/, ''));
     if (!root) {
       const identity = current || { id: pageURL.pathname.split('/').filter(Boolean).at(-1), handle: '', url: pageURL.href };
@@ -167,7 +167,7 @@ export function extractXPage() {
     }
     root.title = title;
     root.blocks = readBlocks(richText, root.url);
-    const cover = articleScope.querySelector('[data-testid="twitterArticleHeaderImage"] img') || Array.from((readView || articleScope).querySelectorAll('[data-testid="tweetPhoto"] img')).find((img) => !richText.contains(img));
+    const cover = articleScope.querySelector('[data-testid="twitterArticleHeaderImage"] img, [data-article-part="cover"] img') || Array.from((readView || articleScope).querySelectorAll('[data-testid="tweetPhoto"] img')).find((img) => !richText.contains(img));
     if (cover && imageURL(cover.src) && !root.blocks.some((block) => block.src === imageURL(cover.src))) root.blocks.unshift({ type: 'image', src: imageURL(cover.src), alt: cover.alt || '' });
     root.truncated = false;
   }

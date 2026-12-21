@@ -113,7 +113,7 @@ function blockHTML(block, options, assets) {
     const original = safeURL(block.src);
     const src = assets ? safeURL(assets[block.src], true) : original;
     if (!src) return original ? `<figure class="image-fallback"><p>${t('imageFallback')}</p><a href="${escapeHTML(original)}">${t('viewImage')}</a></figure>` : '';
-    const caption = /^(图像|图片|image|发文配图|长文配图|长文封面)$/i.test(block.alt || '') ? '' : block.alt || '';
+    const caption = /^(图像|图片|image|发文配图|长文配图|长文封面|article cover image)$/i.test(block.alt || '') ? '' : block.alt || '';
     return `<figure><img src="${escapeHTML(src)}" alt="${escapeHTML(block.alt || t('imageAlt'))}" referrerpolicy="no-referrer"><figcaption>${escapeHTML(caption)}</figcaption></figure>`;
   }
   if (block.type === 'video') {
