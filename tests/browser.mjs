@@ -52,7 +52,8 @@ try {
   const articleFixture = await readFile(join(root, 'tests/fixtures/article.html'), 'utf8');
   const loggedFixture = await readFile(join(root, 'tests/fixtures/logged-in-post.html'), 'utf8');
   const nativeFixture = await readFile(join(root, 'tests/fixtures/native-post.html'), 'utf8');
-  await browser.route(/^https:\/\/(x\.com|twitter\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: route.request().url().includes('/i/article/') ? articleFixture : route.request().url().includes('/wquguru/') ? loggedFixture : route.request().url().includes('native=1') ? nativeFixture : postFixture }));
+  const inlineArticleFixture = await readFile(join(root, 'tests/fixtures/inline-article.html'), 'utf8');
+  await browser.route(/^https:\/\/(x\.com|twitter\.com)\//, (route) => route.fulfill({ contentType: 'text/html', body: route.request().url().includes('/i/article/') ? articleFixture : route.request().url().includes('/king/') ? inlineArticleFixture : route.request().url().includes('/wquguru/') ? loggedFixture : route.request().url().includes('native=1') ? nativeFixture : postFixture }));
   await browser.route('https://pbs.twimg.com/**', (route) => route.fulfill({ contentType: 'image/png', body: Buffer.from(landscape, 'base64') }));
   await browser.route('https://abs.twimg.com/**', (route) => route.abort());
 
@@ -221,6 +222,18 @@ try {
   assert.equal(await article.locator('#preview .prose pre').count(), 1);
   assert.equal(await article.locator('#preview figure').count(), 2);
   pass('long-form article extraction retains headings, list, code, images and rich text');
+
+  const inlineArticle = await capture('https://x.com/king/status/555');
+  assert.equal(await inlineArticle.locator('#preview h1').textContent(), '六步搭多 Agent 团队');
+  assert.equal(await inlineArticle.locator('#preview .prose h3').textContent(), '第一步｜先建分工');
+  assert.equal(await inlineArticle.locator('#preview .prose ol li').count(), 2);
+  assert.equal(await inlineArticle.locator('#preview .prose ul li').count(), 2);
+  assert.equal(await inlineArticle.locator('#preview figure').count(), 2);
+  assert.equal(await inlineArticle.locator('#preview figcaption').first().textContent(), '');
+  assert.ok((await inlineArticle.locator('#preview .prose').textContent()).includes('把所有活都塞进同一个窗口'));
+  assert.ok(!(await inlineArticle.locator('#preview').textContent()).includes('12 min read'));
+  await inlineArticle.close();
+  pass('article body on a status page (data-article-part layout) is extracted in full');
   await article.evaluate(() => { window.printCalls = 0; window.print = () => { window.printCalls++; }; });
   await article.locator('input[name="format"][value="pdf"]').check();
   await article.locator('#export').click();
